@@ -3478,7 +3478,7 @@ const MILLN=15;
 function mSafe(i){let w=0;SAFE.forEach(s=>{if(i>s)w=LADDER[s]});return w}
 function mNew(){return{st:'in',lvl:0,bank:0,fin:0,at:0,jk:{fifty:1,pub:1,tel:1}}}
 function mAct(){return ON.players.filter(p=>p.m&&p.m.st==='in')}
-function mSend(m){if(!ON)return;if(ON.role==='host'){const f=MH[m.t];if(f)f(meP(),m)}else gSend(m)}
+function mSend(m){if(!ON)return;if(ON.role==='host'){const room=ON;setTimeout(()=>{if(ON!==room)return;const f=MH[m.t];const p=meP();if(f&&p)f(p,m)},0)}else gSend(m)}
 function millStart(){
  if(Q.filter(q=>!P.hidden[q.id]&&OPT4.includes(q.type)).length<MILLN){toast('Für die Millionen-Jagd müssen 15 Quizfragen verfügbar sein.');return}
  ON.used=[];ON.usedA=[];ON.players.forEach(p=>{resetP(p);p.m=mNew()});ON.mi=-1;P.games++;ON.state='mstart';
@@ -4308,7 +4308,7 @@ function oDrawMenu(){const kp=G&&G.mode==='odrm';G={mode:'odrm'};const pl=P.odrP
  <div class="card"><div class="sm" style="margin-bottom:6px">📦 Wörter-Pakete</div>${mselHTML(MSEL.dps(),P.odrPacks,'pms|odrPacks')}
  ${P.odrPacks&&P.odrPacks.includes('eigene')?`<textarea class="txt" rows="3" style="width:100%;margin-top:8px" placeholder="Eigene Wörter, mit Komma getrennt" onchange="drawSaveWords(this.value)">${esc(drawSavedWords())}</textarea>`:''}</div>
  <button class="btn gold" style="width:100%;font-size:17px;padding:14px" data-a="odrgo">🚀 Los geht's</button>`)}
-function oDrawStart(){const pl=P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'odraw',pl,ti:-1,tn:pl.length*2,used:[],gal:[]};oDrawTurn()}
+function oDrawStart(){const pl=oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'odraw',pl,ti:-1,tn:pl.length*2,used:[],gal:[]};oDrawTurn()}
 function oDrawWords(){const own=String(drawSavedWords()).split(/[,;\n]/).map(x=>cleanT(x,30)).filter(x=>x.length>=2);return freshPick('draw',drawPool(P.odrPacks,own),w=>w,3)}
 function oDrawTurn(){const g=G;g.ti++;if(g.ti>=g.tn){const s=[...g.pl].sort((a,b)=>b.s-a.s);offEnd({t:'🎨 Kritzel-Raten',k:'odraw',big:'🏆 '+esc(s[0].n),sub:'hat gewonnen!',xp:40,coins:20,good:true,again:'gdraw',
   extra:`<div class="card">${s.map((p,i)=>`<div class="line it sm"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(p.n)}</span><b>${p.s}</b></div>`).join('')}</div>${g.gal.length?`<div class="card"><h3 style="margin-top:0">🖼️ Galerie</h3><div class="dagrid">${g.gal.map(x=>`<div class="daimg"><img src="${x.img}"><span>${esc(x.w)} · ${esc(x.by)}</span></div>`).join('')}</div></div>`:''}`});return}
@@ -4450,7 +4450,7 @@ function oImpMenu(){const kp=G&&G.mode==='oimpm';G={mode:'oimpm'};const pl=P.odr
  <div class="line setrow"><span class="sm">💡 Hinweis für den Imposter<br><span class="xs mut">Er bekommt ein Hinweis-Wort</span></span><span class="tgl ${P.impHint?'on':''}" data-a="otog2|impHint"></span></div>
  <details style="margin-top:6px"><summary class="sm">🗂️ Wörter-Bereiche <span class="xs mut">· ${mselAll(P.impCats,MSEL.icats())?'alle':P.impCats.length+' gewählt'}</span></summary><div style="margin-top:8px">${mselHTML(MSEL.icats(),P.impCats,'pms|impCats')}</div></details></div>
  <button class="btn gold" style="width:100%;font-size:17px;padding:14px" data-a="oimpgo" ${pl.length<3?'disabled':''}>${pl.length<3?'Mindestens 3 Spieler':'🚀 Los geht\'s'}</button>`)}
-function oImpStart(){G={mode:'oimp',pl:P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),m:0};oImpMatch()}
+function oImpStart(){G={mode:'oimp',pl:oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),m:0};oImpMatch()}
 function oImpMatch(){const g=G;const[cat,w,h]=impWord(P.impCats);g.cat=cat;g.w1=w;g.hw=h||cat;const k=clamp(P.impK||1,1,impMaxK(g.pl.length));g.imps=shuffle(g.pl.map((_,i)=>i)).slice(0,k);g.out=[];g.vr=0;g.k=-1;oImpPass()}
 function oImpPass(){const g=G;g.k++;if(g.k>=g.pl.length){oImpTalk();return}const p=g.pl[g.k];
  view(`${gHead(`🕵️ Spiel ${g.m+1}`)}<div class="card" style="text-align:center;padding:26px"><div style="font-size:46px">📱</div><h2 style="margin:8px 0">Gib das Handy an<br>${esc(p.n)}</h2><div class="sm mut">Die anderen schauen weg 🙈</div><button class="btn gold" style="width:100%;margin-top:14px" data-a="oimpshow">👀 Ich bin ${esc(p.n)} – Wort zeigen</button></div>`)}
@@ -4907,7 +4907,7 @@ function oWweQ(){const g=G;g.i++;if(g.i>=g.qs.length){offEnd({t:'🙋 Wer würde
  <div id="wcd" class="card" style="text-align:center;padding:18px"><div class="sm">Alle überlegen kurz – dann zeigt ihr <b>gleichzeitig</b> auf eine Person 👉</div><button class="btn gold" style="width:100%;margin-top:10px;font-size:18px" data-a="owwecd">⏱️ 3 – 2 – 1 – Zeigen!</button></div>
  <button class="btn alt" style="width:100%" data-a="owwenx">Nächste Frage →</button>`)}
 /* 😂 Lückentext – offline: reihum schreiben, gemeinsam wählen */
-function oLueStart(){G={mode:'olue',pl:P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),qs:freshPick('lue',LUE,x=>x,5),r:-1};oLueRound()}
+function oLueStart(){G={mode:'olue',pl:oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),qs:freshPick('lue',LUE,x=>x,5),r:-1};oLueRound()}
 function oLueRound(){const g=G;g.r++;if(g.r>=g.qs.length){oFin('😂 Lückentext-Battle','olue','glue',g.pl);return}g.ans=[];g.k=-1;oLuePass()}
 function oLuePass(){const g=G;g.k++;if(g.k>=g.pl.length){oLueVote();return}const p=g.pl[g.k];
  view(`${gHead(`😂 Runde ${g.r+1}/${g.qs.length}`)}<div class="card" style="text-align:center"><div class="sm mut">📱 ${esc(p.n)} ist dran (die anderen schauen weg)</div></div><div class="card" style="padding:18px"><div style="font-size:21px;font-weight:800;line-height:1.4">${lueQ(g.qs[g.r])}</div></div>
@@ -4917,7 +4917,7 @@ function oLueVote(){const g=G;g.opts=shuffle(g.ans.map((x,i)=>({x,i})));view(`${
 function oLuePick(k){const g=G;const o=g.opts[k];g.pl[o.i].s+=1;view(`${gHead('😂 Gewinner')}<div class="card" style="text-align:center;padding:16px;border-color:var(--gold)"><div class="xs mut">🏆 Die Antwort ist von</div><div style="font-size:26px;font-weight:900;margin:4px 0">${esc(g.pl[o.i].n)}</div><div style="font-size:18px;line-height:1.4">${lueQ(g.qs[g.r],o.x)}</div></div>
  <div class="card" style="padding:8px">${g.opts.map(x=>`<div class="line it sm"><span>${esc(x.x)}</span><span class="xs mut">${esc(g.pl[x.i].n)}</span></div>`).join('')}</div>${oPlRank(g.pl)}<button class="btn gold" style="width:100%" data-a="oluenx">${g.r+1>=g.qs.length?'🏁 Ergebnis':'Nächste Runde →'}</button>`);confetti(50)}
 /* 🤔 Mehrheit – offline: reihum heimlich tippen */
-function oMhrStart(){G={mode:'omhr',pl:P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),qs:freshPick('mhr',MHR,x=>x.join('|'),10),r:-1};oMhrRound()}
+function oMhrStart(){G={mode:'omhr',pl:oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),qs:freshPick('mhr',MHR,x=>x.join('|'),10),r:-1};oMhrRound()}
 function oMhrRound(){const g=G;g.r++;if(g.r>=g.qs.length){oFin('🤔 Mehrheit gewinnt','omhr','gmhr',g.pl);return}g.v=[];g.k=-1;oMhrPass()}
 function oMhrPass(){const g=G;g.k++;if(g.k>=g.pl.length){oMhrRes();return}const q=g.qs[g.r];
  view(`${gHead(`🤔 Frage ${g.r+1}/${g.qs.length}`)}<div class="card" style="text-align:center"><div class="sm">📱 <b>${esc(g.pl[g.k].n)}</b> tippt heimlich:</div><div class="xs mut">Was nehmen die MEISTEN?</div></div>
@@ -4928,7 +4928,7 @@ function oMhrRes(){const g=G;const q=g.qs[g.r];const c=[0,1].map(i=>g.v.filter(x
  ${oPlRank(g.pl)}<button class="btn gold" style="width:100%" data-a="omhrnx">${g.r+1>=g.qs.length?'🏁 Ergebnis':'Nächste Frage →'}</button>`)}
 /* 🔔 Buzzer – offline: jeder hat seinen Knopf auf dem Handy */
 const OBUZC=['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899'];
-function oBuzStart(){const pl=P.odrPl.slice(0,6).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'obuz',pl,qs:freshPick('buz',Q.filter(q=>q.type==='mc'&&!P.hidden[q.id]),q=>q.id,10).map(q=>prep(q)),i:-1};oBuzQ()}
+function oBuzStart(){const pl=oRot(P.odrPl.slice(0,6)).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'obuz',pl,qs:freshPick('buz',Q.filter(q=>q.type==='mc'&&!P.hidden[q.id]),q=>q.id,10).map(q=>prep(q)),i:-1};oBuzQ()}
 function oBuzQ(){const g=G;g.i++;if(g.i>=g.qs.length){oFin('🔔 Buzzer-Runde','obuz','gbuz',g.pl);return}g.ex=[];g.cur=null;oBuzShow()}
 function oBuzShow(){const g=G;const q=g.qs[g.i];view(`${gHead(`🔔 Frage ${g.i+1}/${g.qs.length}`)}<div class="card" style="padding:18px"><div style="font-size:21px;font-weight:800;line-height:1.35">${esc(q.q)}</div></div>
  <div class="obz">${g.pl.map((p,i)=>`<button class="obzb" style="background:${OBUZC[i]}" data-a="obuzhit|${i}" ${g.ex.includes(i)?'disabled':''}>${esc(p.n)}<span>${p.s}</span></button>`).join('')}</div><button class="btn alt s" style="width:100%" data-a="obuzskip">⏭️ Keiner weiß es – auflösen</button>`)}
@@ -4939,7 +4939,7 @@ function oBuzRes(w){const g=G;const q=g.qs[g.i];view(`${gHead('🔔 Auflösung')
 /* 🤐 Verbotene Wörter & 🎭 Pantomime – offline */
 function oTpMenu(kind){const tp=P.otpm||'team';const t=P.otpt||60;oMenu(kind==='tabu'?'otabum':'opantom',kind==='tabu'?'🤐':'🎭',kind==='tabu'?'Verbotene Wörter':'Pantomime',kind==='tabu'?'Ein Handy: Wer erklärt, hält das Handy. Jemand aus dem anderen Team schaut mit und passt auf die verbotenen Wörter auf.':'Ein Handy: Wer vorspielt, schaut auf den Begriff – die anderen raten laut.',
  `<div class="card"><div class="line setrow"><span class="sm">👥 Spielweise</span><span class="stp"><button class="btn s ${tp==='team'?'':'alt'}" data-a="otpm|team|${kind}">🔵🔴 Teams</button><button class="btn s ${tp==='ffa'?'':'alt'}" data-a="otpm|ffa|${kind}">👤 Jeder</button></span></div><div class="line setrow"><span class="sm">⏱️ Zeit pro Runde</span><span class="stp"><button class="btn alt s" data-a="otpt|-1|${kind}">‹</button><b class="sm">${t} s</b><button class="btn alt s" data-a="otpt|1|${kind}">›</button></span></div></div>`,'otpgo|'+kind,kind==='tabu'?3:2)}
-function oTpStart(kind){const pl=P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0,t:i%2}));const team=(P.otpm||'team')==='team';const order=team?[...pl.map((p,i)=>i).filter(i=>i%2===0),...pl.map((p,i)=>i).filter(i=>i%2===1)]:pl.map((_,i)=>i);
+function oTpStart(kind){const pl=oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0,t:i%2}));const team=(P.otpm||'team')==='team';const order=team?[...pl.map((p,i)=>i).filter(i=>i%2===0),...pl.map((p,i)=>i).filter(i=>i%2===1)]:pl.map((_,i)=>i);
  let ord=order;if(team){const A=pl.map((_,i)=>i).filter(i=>i%2===0),B=pl.map((_,i)=>i).filter(i=>i%2===1);ord=[];for(let i=0;i<Math.max(A.length,B.length);i++){ord.push(A[i%A.length]);if(B.length)ord.push(B[i%B.length])}}
  G={mode:'otpw',kind,pl,team,ord,ti:-1,tsc:[0,0],dur:P.otpt||60};oTpTurn()}
 function oTpTurn(){const g=G;g.ti++;if(g.ti>=g.ord.length){const s=g.team?(g.tsc[0]===g.tsc[1]?'🤝 Unentschieden':`${TEAMS[g.tsc[0]>g.tsc[1]?0:1][0]} Team ${TEAMS[g.tsc[0]>g.tsc[1]?0:1][1]} gewinnt!`):null;
@@ -5251,7 +5251,7 @@ Object.assign(GACT,{wbiws(){const i=$('wbiwi');const v=i&&i.value.trim();if(!v){
 function oWbiMenu(){const t=P.owbT||90;oMenu('owbim','🤔','Wer bin ich? (Stirn-Raten)','Ein Handy: Wer dran ist, hält das Handy an die Stirn – Bildschirm zu den anderen. Stell Ja/Nein-Fragen oder lass dir Tipps geben. Die anderen tippen rechts ✅ (erraten) oder links ⏭️ (weiter).',
  `<div class="card"><details><summary class="sm">🗂️ Was wird geraten? <span class="xs mut">· ${mselAll(P.owbC,MSEL.wbc())?'alles':P.owbC.length+' gewählt'}</span></summary><div style="margin-top:8px">${mselHTML(MSEL.wbc(),P.owbC,'pms|owbC')}</div></details>
  <div class="line setrow"><span class="sm">⏱️ Zeit pro Spieler</span><span class="stp"><button class="btn alt s" data-a="owbt|-1">‹</button><b class="sm">${t} s</b><button class="btn alt s" data-a="owbt|1">›</button></span></div></div>`,'owbgo',2)}
-function oWbiStart(){G={mode:'owbi',pl:P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),k:-1,dur:P.owbT||90};oWbiTurn()}
+function oWbiStart(){G={mode:'owbi',pl:oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),k:-1,dur:P.owbT||90};oWbiTurn()}
 function oWbiTurn(){const g=G;g.k++;if(g.k>=g.pl.length){oFin('🤔 Wer bin ich?','owbi','gwbi',g.pl);return}g.mode='owbi';g.log=[];const p=g.pl[g.k];
  view(`${gHead(`🤔 ${g.k+1}/${g.pl.length}`)}<div class="card" style="text-align:center;padding:24px"><div style="font-size:50px">📱🙆</div><h2 style="margin:8px 0">${esc(p.n)} ist dran!</h2><div class="sm">Halte das Handy an die Stirn – der Bildschirm zeigt zu den anderen.</div><div class="sm mut" style="margin-top:8px">Die anderen tippen: <b class="pos">rechts ✅ erraten</b> · <b style="color:#f87171">links ⏭️ weiter</b></div>
  <button class="btn gold" style="width:100%;margin-top:14px;font-size:18px" data-a="owbready">🚀 Los (${g.dur} s)</button></div>`)}
@@ -5364,7 +5364,7 @@ function oWwMenu(){const kp=G&&G.mode==='owwm';const O=P.oww||(P.oww={k:0,s:1,h:
  oMenu('owwm','🐺','Werwolf (mit Spielleiter)','Ein Handy: Der <b>Spielleiter</b> spielt nicht mit – er hält das Handy und liest vor. Zuerst geht das Handy reihum, damit jeder heimlich seine Rolle sieht. Trag hier nur die Mitspieler ein (ohne Spielleiter).',
  `<div class="card"><div class="line setrow"><span class="sm">🐺 Werwölfe</span><span class="stp"><button class="btn alt s" data-a="owwk|-1">‹</button><b class="sm">${O.k||'auto'}</b><button class="btn alt s" data-a="owwk|1">›</button></span></div>
  ${[['s','🔮 Seherin'],['h','🧪 Hexe'],['j','🏹 Jäger']].map(([k,l])=>`<div class="line setrow"><span class="sm">${l}</span><span class="tgl ${O[k]?'on':''}" data-a="owwt|${k}"><i></i></span></div>`).join('')}</div>`,'owwgo',4);if(kp){}}
-function oWwStart(){const O=P.oww;const pl=P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));const n=pl.length;let k=O.k||(n<=5?1:n<=8?2:3);k=clamp(k,1,Math.max(1,Math.floor((n-1)/2)));const ix=shuffle(pl.map((_,i)=>i));
+function oWwStart(){const O=P.oww;const pl=oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));const n=pl.length;let k=O.k||(n<=5?1:n<=8?2:3);k=clamp(k,1,Math.max(1,Math.floor((n-1)/2)));const ix=shuffle(pl.map((_,i)=>i));
  ix.forEach((i,j)=>pl[i].r=j<k?'wolf':'vill');const v=ix.slice(k);let j=0;[['seer','s'],['witch','h'],['hunter','j']].forEach(([r,c])=>{if(O[c]&&j<v.length)pl[v[j++]].r=r});pl.forEach(p=>p.a=true);
  G={mode:'oww',pl,k:-1,n:0,pot:{heal:1,poison:1}};oWwPass()}
 function oWwPass(){const g=G;g.k++;if(g.k>=g.pl.length){view(`${gHead('🐺 Werwolf')}<div class="card" style="text-align:center;padding:26px"><div style="font-size:50px">🎙️</div><h2>Alle kennen ihre Rolle!</h2><div class="sm">Gib das Handy jetzt dem <b>Spielleiter</b>.</div><button class="btn gold" style="width:100%;margin-top:14px" data-a="owwnight">🌙 Erste Nacht starten</button></div>`);return}
@@ -5533,7 +5533,7 @@ function wgkDone(star,done){const ids=ON.players.map(p=>p.id);return ids.map(id=
 Object.assign(GACT,{wgka(p){mSend({t:'wgka',i:+p[1]});document.querySelectorAll('#wgko button').forEach(b=>{b.disabled=true;if(b.dataset.a==='wgka|'+p[1])b.classList.add('pick')})}});
 
 /* ---------- ❤️ Wie gut kennst du …? – ein Handy ---------- */
-function oWgkStart(){const pl=P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'owgk',pl,qs:freshPick('wgk',WGK,q=>q[0],pl.length),si:-1};oWgkRound()}
+function oWgkStart(){const pl=oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'owgk',pl,qs:freshPick('wgk',WGK,q=>q[0],pl.length),si:-1};oWgkRound()}
 function oWgkRound(){const g=G;g.si++;if(g.si>=g.pl.length){oFin('❤️ Wie gut kennst du …?','owgk','gwgk',g.pl);return}g.q=g.qs[g.si]||WGK[rint(0,WGK.length-1)];g.ans={};g.sa=null;g.k=-1;g.order=g.pl.map((_,i)=>i).filter(i=>i!==g.si);oWgkPass(true)}
 function oWgkQ(){return esc(G.q[0]).replace(/\{n\}/g,`<b>${esc(G.pl[G.si].n)}</b>`)}
 function oWgkPass(star){const g=G;const who=star?g.pl[g.si].n:g.pl[g.order[g.k]].n;view(`${gHead(`❤️ ${esc(g.pl[g.si].n)} ist der Star`)}<div class="card" style="text-align:center;padding:24px"><div style="font-size:46px">📱</div><h2 style="margin:8px 0">Gib das Handy an<br>${esc(who)}</h2><div class="sm mut">${star?'⭐ Der Star antwortet zuerst – heimlich!':'Tippe heimlich, was der Star gewählt hat.'}</div><button class="btn gold" style="width:100%;margin-top:14px" data-a="owgkgo|${star?1:0}">👀 Ich bin ${esc(who)}</button></div>`)}
@@ -5652,7 +5652,7 @@ GACT.geosend=()=>{if(!ON||ON.state!=='ggeo'||ON.geoSent)return;if(!ON.geoPin){to
 function oGeoMenu(){const n=P.ogeoN||5;oMenu('ogeom','🗺️','Wo liegt das?','Ein Handy geht reihum: Jeder setzt heimlich seine Fahne auf die Karte. Danach seht ihr alle Fahnen und wer am nächsten dran war.',
  `<div class="card"><details><summary class="sm">🗺️ Gebiet <span class="xs mut">· ${mselAll(P.ogeoR,MSEL.gr())?'alles':P.ogeoR.length+' gewählt'}</span></summary><div style="margin-top:8px">${mselHTML(MSEL.gr(),P.ogeoR,'pms|ogeoR')}</div></details>
  <div class="line setrow"><span class="sm">🔁 Runden</span><span class="stp"><button class="btn alt s" data-a="ogeon|-1">‹</button><b class="sm">${n}</b><button class="btn alt s" data-a="ogeon|1">›</button></span></div></div>`,'ogeogo',1)}
-function oGeoStart(){G={mode:'ogeo',pl:P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),qs:freshPick('geo',geoPool(P.ogeoR),x=>x[0],P.ogeoN||5),r:-1};oGeoRound()}
+function oGeoStart(){G={mode:'ogeo',pl:oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),qs:freshPick('geo',geoPool(P.ogeoR),x=>x[0],P.ogeoN||5),r:-1};oGeoRound()}
 function oGeoRound(){const g=G;g.r++;if(g.r>=g.qs.length){oFin('🗺️ Wo liegt das?','ogeo','ggeo',g.pl);return}g.gs={};g.k=-1;oGeoNext()}
 function oGeoNext(){const g=G;g.k++;if(g.k>=g.pl.length){oGeoRes();return}if(g.pl.length===1){oGeoAsk();return}const p=g.pl[g.k];
  view(`${gHead(`📍 Runde ${g.r+1}/${g.qs.length}`)}<div class="card" style="text-align:center;padding:24px"><div style="font-size:46px">📱</div><h2 style="margin:8px 0">Gib das Handy an<br>${esc(p.n)}</h2><div class="sm mut">Die anderen schauen weg 🙈</div><button class="btn gold" style="width:100%;margin-top:14px" data-a="ogeoask">👀 Ich bin ${esc(p.n)}</button></div>`)}
@@ -5701,7 +5701,7 @@ Object.assign(GACT,{racea(p){if(!ON||ON.state!=='grace')return;mSend({t:'racea',
 /* ---------- 🏎️ Rennquiz – ein Handy ---------- */
 function oRaceMenu(){const rl=P.orl||10;oMenu('oracem','🏎️','Rennquiz','Alle um ein Handy: Die Frage wird gezeigt, alle rufen ihre Antwort. Dann auflösen und antippen, wer richtig lag – dessen Auto fährt weiter.',
  `<div class="card"><div class="line setrow"><span class="sm">🏁 Strecke</span><span class="stp"><button class="btn alt s" data-a="orl|-1">‹</button><b class="sm">${rl} Felder</b><button class="btn alt s" data-a="orl|1">›</button></span></div></div>`,'oracego',2)}
-function oRaceStart(){const pl=P.odrPl.slice(0,8).map((n,i)=>({n:n||'Spieler '+(i+1),s:0,id:'o'+i}));G={mode:'orace',pl,qs:freshPick('race',Q.filter(q=>q.type==='mc'&&!P.hidden[q.id]),q=>q.id,80).map(q=>prep(q)),i:-1,rl:P.orl||10,prev:null};oRaceQ()}
+function oRaceStart(){const pl=oRot(P.odrPl.slice(0,8)).map((n,i)=>({n:n||'Spieler '+(i+1),s:0,id:'o'+i}));G={mode:'orace',pl,qs:freshPick('race',Q.filter(q=>q.type==='mc'&&!P.hidden[q.id]),q=>q.id,80).map(q=>prep(q)),i:-1,rl:P.orl||10,prev:null};oRaceQ()}
 function oRaceTrack(prev){const g=G;return`<div class="track">${g.pl.map((p,i)=>{const a=clamp(prev?prev[i]:p.s,0,g.rl),b=clamp(p.s,0,g.rl);return`<div class="lane"><span class="lname">${esc(p.n)}</span><div class="lroad"><div class="lcar" data-to="${b/g.rl*100}" style="left:${a/g.rl*100}%">${carSVG(GPAL[i%GPAL.length],(p.n[0]||'?').toUpperCase(),46)}</div></div><b class="lpos">${b}</b></div>`}).join('')}<div class="tfin"></div></div>`}
 function oRaceQ(){const g=G;g.i++;if(g.i>=g.qs.length){oFin('🏎️ Rennquiz','orace','grace',g.pl);return}const q=g.qs[g.i];g.sel=[];g.mode='orace';
  view(`${gHead(`🏎️ Frage ${g.i+1}`)}${oRaceTrack()}<div class="card" style="padding:16px"><div style="font-size:20px;font-weight:800;line-height:1.35">${esc(q.q)}</div></div><div class="wgko">${q.opts.map((o,i)=>`<div class="wgkr"><span class="wgkl">${'ABCD'[i]}</span>${esc(o)}</div>`).join('')}</div><button class="btn gold" style="width:100%" data-a="oraceshow">🔍 Auflösen</button>`)}
@@ -5753,7 +5753,7 @@ Object.assign(GACT,{bmto(p){if(!ON||ON.state!=='gbomb')return;const i=$('bmwi');
 /* ---------- 💣 Heiße Kartoffel – ein Handy ---------- */
 function oBombMenu(){const l=P.obml||2;oMenu('obombm','💣','Heiße Kartoffel','Das Handy ist die Bombe! Wer es hält, nennt einen Begriff zum Thema, tippt auf „Weiter“ und gibt es dem Nächsten. Wann sie explodiert, weiß niemand.',
  `<div class="card"><div class="line setrow"><span class="sm">❤️ Leben</span><span class="stp"><button class="btn alt s" data-a="obml|-1">‹</button><b class="sm">${l}</b><button class="btn alt s" data-a="obml|1">›</button></span></div></div>`,'obombgo',2)}
-function oBombStart(){G={mode:'obomb',pl:P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0,l:P.obml||2})),rd:0};oBombRound()}
+function oBombStart(){G={mode:'obomb',pl:oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0,l:P.obml||2})),rd:0};oBombRound()}
 function oBombRound(){const g=G;const al=g.pl.filter(p=>p.l>0);if(al.length<=1){oBombEnd();return}g.rd++;g.topic=freshPick('bomb',BOMBT,x=>x,1)[0];g.cnt=0;g.mode='obombr';
  view(`${gHead(`💣 Runde ${g.rd}`)}<div class="card" style="text-align:center;padding:22px"><div class="xs mut">Das Thema ist</div><h2 style="margin:6px 0 14px">${esc(g.topic)}</h2><div class="sm mut">Wer anfängt, nimmt das Handy. Begriff sagen → „Weiter“ tippen → Handy weitergeben!</div><button class="btn gold" style="width:100%;margin-top:14px;font-size:18px" data-a="obombrun">💣 Zündschnur anzünden</button></div>${oBombLives()}`)}
 function oBombLives(){return`<div class="card sm">${G.pl.map(p=>`<div class="line it"><span>${esc(p.n)}</span><span>${p.l?'❤️'.repeat(p.l):'💀'}</span></div>`).join('')}</div>`}
@@ -5841,7 +5841,7 @@ Object.assign(GACT,{pixa(p){if(!ON||ON.state!=='gpix')return;const ms=ON.pixT0?p
 function oPixMenu(){const n=P.opxN||8;oMenu('opixm','🔍','Was ist das?','Alle schauen auf ein Handy: Ein Bild ist stark verpixelt und wird langsam scharf. Wer es erkennt, ruft laut – dann „Stopp“ tippen. Je früher, desto mehr Punkte. Die Bilder kommen von Wikipedia (Internet nötig).',
  `<div class="card"><details><summary class="sm">🗂️ Kategorien <span class="xs mut">· ${mselAll(P.opxC,MSEL.pxc())?'alle':P.opxC.length+' gewählt'}</span></summary><div style="margin-top:8px">${mselHTML(MSEL.pxc(),P.opxC,'pms|opxC')}</div></details>
  <div class="line setrow"><span class="sm">🔁 Bilder</span><span class="stp"><button class="btn alt s" data-a="opxn|-1">‹</button><b class="sm">${n}</b><button class="btn alt s" data-a="opxn|1">›</button></span></div></div>`,'opxgo',1)}
-async function oPixStart(){const all=pixList(P.opxC);G={mode:'opix',pl:P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),all,list:shuffle(freshPick('pix',all,x=>x[1],Math.min(all.length,(P.opxN||8)+12))),k:0,r:-1,n:P.opxN||8};oPixRound()}
+async function oPixStart(){const all=pixList(P.opxC);G={mode:'opix',pl:oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0})),all,list:shuffle(freshPick('pix',all,x=>x[1],Math.min(all.length,(P.opxN||8)+12))),k:0,r:-1,n:P.opxN||8};oPixRound()}
 async function oPixRound(){const g=G;g.r++;if(g.r>=g.n){oFin('🔍 Was ist das?','opix','gpix',g.pl);return}g.mode='opixl';view(`${gHead(`🔍 Bild ${g.r+1}/${g.n}`)}<div class="card" style="text-align:center;padding:30px"><div class="spin" style="margin:0 auto 10px"></div>Bild wird geladen …</div>`);
  const res=g.pre&&g.pre.k>=g.k?g.pre:await pixResolve(g.list,g.k);g.pre=null;if(G!==g)return;if(!res){toast('📡 Bilder konnten nicht geladen werden – Internet prüfen');home();return}g.k=res.k+1;g.cur=res;g.mode='opix';g.paused=false;g.el=0;
  view(`${gHead(`🔍 Bild ${g.r+1}/${g.n}`)}<div class="timer" id="tw"><i id="tb" style="width:100%"></i></div><div class="card" style="text-align:center;padding:8px"><span class="chip">${PIXD[res.it[2]][0]} ${esc(res.it[2])}</span> <b>Was ist das?</b></div><div class="pixbox"><canvas id="pixcv"></canvas></div><div id="opxb"><button class="btn gold" style="width:100%;font-size:19px;padding:16px" data-a="opxstop">✋ Stopp – ich weiß es!</button></div><button class="btn alt s" style="width:100%;margin-top:8px" data-a="opxskip">⏭️ Bild überspringen</button>`);
@@ -6212,7 +6212,8 @@ Object.assign(MG,{
 Object.assign(GACT,{wopspin(){mSend({t:'wopspin'})},wopc(p){mSend({t:'wopc',c:p[1]})},wopd(p){mSend({t:'wopd',ok:p[1]==='1'});document.querySelectorAll('[data-a^="wopd|"]').forEach(b=>b.disabled=true)},wopend(){mSend({t:'wopend'})}});
 
 /* ===================== Ein-Handy-Versionen ===================== */
-function oPl(){return P.odrPl.map((n,i)=>({n:n||'Spieler '+(i+1),s:0}))}
+function oRot(a){a=(a||[]).map((n,i)=>n||'Spieler '+(i+1));const k=a.length?rint(0,a.length-1):0;return[...a.slice(k),...a.slice(0,k)]}
+function oPl(){return oRot(P.odrPl).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}))}
 function oPass(who,sub,act){view(`${gHead(G.title||'')}<div class="card" style="text-align:center;padding:24px"><div style="font-size:46px">📱</div><h2 style="margin:8px 0">Gib das Handy an<br>${esc(who)}</h2><div class="sm mut">${sub||'Die anderen schauen weg 🙈'}</div><button class="btn gold" style="width:100%;margin-top:14px" data-a="${act}">👀 Ich bin ${esc(who)}</button></div>`)}
 /* 🔢 Reihenfolge */
 function oOrdStart(){G={mode:'oord',title:'🔢 Reihenfolge',pl:oPl(),qs:freshPick('ord',kidFilter(ORD),x=>x[0]+x[1].join(),P.oordN||5),r:-1};oOrdRound()}
@@ -6352,7 +6353,7 @@ Object.assign(MG,{madb(m){gPl(m);const st=m.st;ON.state=st.ph==='done'?'gmade':'
   if(st.last&&st.last.hit&&ON.madSt&&ON.madSt.v<st.v){avReact(m.seat[st.last.hit[0]],'no');avReact(m.seat[st.last.s],'ok')}if(st.ph==='done'&&m.seat[st.win]===me)confetti(150);ON.madSt=st}});
 GACT.madr=()=>{mSend({t:'madr'});const b=document.querySelector('.madroll');if(b){b.disabled=true;b.textContent='🎲 …'}};GACT.madm=p=>{mSend({t:'madm',i:+p[1]});document.querySelectorAll('.mp.can').forEach(b=>b.disabled=true)};
 /* ein Handy */
-function oMadStart(){const pl=P.odrPl.slice(0,4).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'omad',pl,st:{n:pl.length,pos:pl.map(()=>[-1,-1,-1,-1]),cur:0,die:0,ph:'roll',tries:0,mv:[],win:-1,v:0}};oMadView(null)}
+function oMadStart(){const pl=oRot(P.odrPl.slice(0,4)).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'omad',pl,st:{n:pl.length,pos:pl.map(()=>[-1,-1,-1,-1]),cur:0,die:0,ph:'roll',tries:0,mv:[],win:-1,v:0}};oMadView(null)}
 function oMadView(prevSt){const g=G,st=g.st;const prev=prevSt?madPrevMap(prevSt):{};const c=st.cur;let msg='';
  if(st.ph==='done'){g.pl[st.win].s+=5;g.pl.forEach((p,s)=>p.s+=st.pos[s].filter(r=>r>=40).length);setTimeout(()=>{if(G===g)oFin('🎲 Ärger-Spiel','omad','gmad',g.pl)},2200);msg=`<div class="card" style="text-align:center;padding:14px"><b style="font-size:20px">🏆 ${esc(g.pl[st.win].n)} gewinnt!</b></div>`}
  else msg=st.ph==='roll'?`<button class="btn gold madroll" data-a="omadr" style="--c:${MADC[c][0]}">🎲 ${esc(g.pl[c].n)} würfelt${st.msg==='retry'?` (Versuch ${st.tries+1}/3)`:''}</button>`:`<div class="card" style="text-align:center;padding:10px;border-color:${MADC[c][0]}"><b>${esc(g.pl[c].n)}: Tippe auf eine Figur (${st.die} Felder)</b></div>`;
@@ -6405,7 +6406,7 @@ Object.assign(MG,{bjt(m){gPl(m);ON.state=m.ph;const me=meId();const myH=m.hands[
   if(m.ph==='gbjr'&&m.res){Object.entries(m.res).forEach(([id,r])=>{const n=r.reduce((a,x)=>a+x[1],0);avReact(id,n>0?'ok':n<0?'no':'ok')});const mr=m.res[me];if(mr&&mr.some(x=>x[0]==='bj'))confetti(60)}}});
 GACT.bjbet=p=>{mSend({t:'bjbet',b:+p[1]});document.querySelectorAll('[data-a^="bjbet|"]').forEach(b=>b.disabled=true)};GACT.bja=p=>{mSend({t:'bjact',a:p[1]});document.querySelectorAll('[data-a^="bja|"]').forEach(b=>b.disabled=true)};
 /* ein Handy: alle sehen die Karten (bei Blackjack offen) */
-function oBjStart(){G={mode:'obj',pl:P.odrPl.slice(0,6).map((n,i)=>({n:n||'Spieler '+(i+1),s:1000})),shoe:newDeck(6),r:0,n:P.objN||5};oBjRound()}
+function oBjStart(){G={mode:'obj',pl:oRot(P.odrPl.slice(0,6)).map((n,i)=>({n:n||'Spieler '+(i+1),s:1000})),shoe:newDeck(6),r:0,n:P.objN||5};oBjRound()}
 function oBjDraw(){const g=G;if(g.shoe.length<60)g.shoe=newDeck(6);return g.shoe.pop()}
 function oBjRound(){const g=G;if(g.r>=g.n||g.pl.every(p=>p.s<10)){oFin('🃏 Blackjack','obj','gbj',g.pl);return}g.r++;g.k=-1;g.bets=[];g.hands=[];oBjBetNext()}
 function oBjBetNext(){const g=G;g.k++;while(g.k<g.pl.length&&g.pl[g.k].s<10)g.k++;if(g.k>=g.pl.length){oBjDeal();return}const p=g.pl[g.k];
@@ -6496,7 +6497,7 @@ Object.assign(MG,{unob(m){gPl(m);ON.state=m.win>=0||m.stalled?'gunor':'guno';con
 Object.assign(GACT,{unop(p){const c=p.slice(1).join('|');if(uC(c)==='x'){document.body.insertAdjacentHTML('beforeend',unoColPick('unopc|'+c));return}mSend({t:'unop',c});document.querySelectorAll('.uhand .ucard').forEach(b=>b.removeAttribute('data-a'))},
  unopc(p){const col=p[p.length-1];const c=p.slice(1,-1).join('|');GACT.ucolx();mSend({t:'unop',c,col})},unod(){mSend({t:'unod'})},unok(){mSend({t:'unok'})},unom(){mSend({t:'unom'});const b=document.querySelector('[data-a=unom]');if(b){b.disabled=true;b.textContent='📣 Mau! ✓'}}});
 /* ein Handy: Handy wird weitergegeben */
-function oUnoStart(){const pl=P.odrPl.slice(0,8).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'ouno',pl,r:0,n:P.ounoN||1};oUnoRound()}
+function oUnoStart(){const pl=oRot(P.odrPl.slice(0,8)).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'ouno',pl,r:0,n:P.ounoN||1};oUnoRound()}
 function oUnoRound(){const g=G;if(g.r>=g.n){oFin('🎴 Mau-Mau','ouno','guno',g.pl);return}g.r++;g.u=unoNew(g.pl.length);oUnoPass()}
 function oUnoPass(){const g=G;const u=g.u;const info=u.log==='mau'?`📣 ${esc(g.pl[u.pen].n)} hat „Mau!“ vergessen: +${u.penN} Karten`:u.hit?`💥 ${esc(g.pl[u.hit[0]].n)} hat ${u.hit[1]} Karten gezogen.`:'';
  view(`${gHead(`🎴 Mau-Mau · Runde ${g.r}/${g.n}`)}<div class="utable"><div class="upile">${ucardH(unoTop(u),{col:u.col,cls:'top'})}</div><div class="ucolnow" style="background:${UCOL[u.col][0]}">${UCOL[u.col][1]}</div></div>${info?`<div class="card sm" style="text-align:center">${info}</div>`:''}
@@ -6735,7 +6736,7 @@ Object.assign(MG,{
 GACT.rxtap=()=>{const r=ON&&ON.rx;if(!r||r.sent||ON.state!=='grx')return;const e=$('rxpad');if(r.ph==='go'){r.sent=true;const ms=Math.round(performance.now()-r.t0);mSend({t:'rxa',ms});if(e){e.className='rxpad done';e.innerHTML=`<b>${ms} ms</b><span>Warte auf die anderen …</span>`}}
  else{r.sent=true;r.ph='early';mSend({t:'rxa',e:1});if(e){e.className='rxpad early';e.innerHTML='<b>Zu früh! 😬</b><span>−1 Punkt</span>'}}};
 /* ein Handy: 2–4 Spieler tippen auf ihre Ecke */
-function oRxStart(){const pl=P.odrPl.slice(0,4).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'orx',pl,r:0,n:P.orxN||7};oRxRound()}
+function oRxStart(){const pl=oRot(P.odrPl.slice(0,4)).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'orx',pl,r:0,n:P.orxN||7};oRxRound()}
 function oRxRound(){const g=G;if(g.r>=g.n){oFin('⚡ Reaktions-Duell','orx','grx',g.pl);return}g.r++;g.ph='wait';g.done=false;const n=g.pl.length;
  view(`<div class="rxmulti n${n}">${g.pl.map((p,i)=>`<button class="rxz" data-a="orxt|${i}" style="--c:${GPAL[i]}"><b>${esc(p.n)}</b><span>${p.s}</span></button>`).join('')}<div class="rxmid" id="rxmid"><b>Runde ${g.r}/${g.n}</b><span>Warte auf GRÜN …</span></div></div>`);
  const gg=g;clearTimeout(g.tm);g.tm=setTimeout(()=>{if(G!==gg||gg.done)return;gg.ph='go';const e=$('rxmid');if(e){e.className='rxmid go';e.innerHTML='<b>JETZT!</b>'}},rint(1800,5000))}
@@ -6808,7 +6809,7 @@ Object.assign(MG,{yzb(m){gPl(m);const st=m.st;ON.state=st.over?'gyze':'gyz';cons
   ${yzSheet(st,names,me,mine?'yzp':'')}${st.over?gNext(true):''}${emoBar()}`,true);if(st.last&&ON.yzV!==st.v&&st.last[2]===50)confetti(80);ON.yzV=st.v}});
 Object.assign(GACT,{yzr(){mSend({t:'yzr'})},yzh(p){mSend({t:'yzh',i:+p[1]})},yzp(p){mSend({t:'yzp',c:p[1]})}});
 /* ein Handy */
-function oYzStart(){const pl=P.odrPl.slice(0,6).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'oyz',pl,st:yzNew(pl.length)};oYzView()}
+function oYzStart(){const pl=oRot(P.odrPl.slice(0,6)).map((n,i)=>({n:n||'Spieler '+(i+1),s:0}));G={mode:'oyz',pl,st:yzNew(pl.length)};oYzView()}
 function oYzView(anim){const g=G,st=g.st;st.rollAnim=anim&&!RM();if(st.over){g.pl.forEach((p,i)=>p.s=yzTotal(st.sh[i]).tot);oFin('🎲 Würfelblock','oyz','gyz',g.pl);return}
  viewK(`${gHead(`🎲 Runde ${st.round}/13`)}<div class="card" style="text-align:center;padding:8px"><b>${esc(g.pl[st.cur].n)} ist dran</b> <span class="xs mut">Wurf ${st.rolls}/3</span></div>${yzDice(st,'oyz',true)}
  <button class="btn gold" style="width:100%;margin-bottom:8px" data-a="oyzr" ${st.rolls>=3?'disabled':''}>🎲 ${st.rolls?'Nochmal würfeln':'Würfeln'}</button>${yzSheet(st,g.pl.map(p=>p.n),-1,'oyzp')}`)}
